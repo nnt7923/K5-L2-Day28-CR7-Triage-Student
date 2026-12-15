@@ -1,6 +1,6 @@
 # Đánh giá mô hình 3D v2 của nhóm CR7
 
-**Đề xuất Hold, chờ nhóm thống nhất.** Trên 5 sequence, v2 bỏ sót thêm 245 hộp, trong đó 210 hộp thuộc class 5 ở khoảng 10–40 m. Số lần đổi ID tăng từ 49 lên 94, nên cần kiểm tra cả khả năng duy trì danh tính.
+**Nhóm CR7 quyết định Hold, tạm dừng phát hành v2.** Trên 5 sequence, v2 bỏ sót thêm 245 hộp, trong đó 210 hộp thuộc class 5 ở khoảng 10–40 m. Số lần đổi ID tăng từ 49 lên 94, nên cần kiểm tra cả khả năng duy trì danh tính.
 
 ## Recall và nguyên nhân
 
@@ -20,6 +20,7 @@ Mẫu ưu tiên theo loại lỗi. Một episode có thể trải qua nhiều fr
 | 2 | Bộ theo dõi nối sai ID | Class 1 tăng từ 39 lên 66 lần đổi ID, chiếm 27/45 lần tăng thêm. | Kiểm tra tính liên tục của ID nhãn trước khi quy lỗi cho mô hình. |
 | 3 | Tín hiệu yếu hoặc nhãn lệch thời gian | Với <8 điểm, v1 khớp 73/888, v2 khớp 71/888. Lát này chỉ mất thêm 2 hộp. | Đối chiếu điểm LiDAR ở frame hiện tại và hai frame liền kề trước khi sửa. |
 | 4 | Lệch đồng bộ ở sequence_03 | Khi ghép nhãn với dự đoán v2 muộn hơn một frame, số khớp tăng từ 9/118 lên 109/118. | Kiểm tra mốc thời gian sau khoảng đứt trước khi sửa nhãn. |
+| 5 | Cảm biến mất điểm theo vùng (SNS) | Ở 4 sequence, các cung rộng khoảng 110–120° mất điểm LiDAR trong 13–15 frame liên tiếp. Có 505/532 hộp nhãn không có điểm. Cả v1 và v2 đều chỉ khớp 65/532 hộp. | Kiểm tra cảm biến tại các đoạn này và báo cáo recall riêng. Không quy phần bỏ sót chung này cho sự suy giảm của v2. |
 
 ## Căn cứ sửa nhãn
 
@@ -119,8 +120,8 @@ Người đi bộ và xe hai bánh là nhóm dễ bị tổn thương nhất. B�
 
 IDSW tăng gần gấp đôi. Trong 45 lần tăng thêm, class 1 chiếm 27, class 4 chiếm 9 và class 5 chiếm 7. Recall có trọng số không phản ánh được lỗi đổi ID này, nên phải xét riêng khi quyết định. Nguồn số: `ket-qua/slices.md`.
 
-## Đề xuất Hold cho v2
+## Quyết định Hold cho v2
 
 Chỉ xét phát hành khi v2 đạt ít nhất mức v1 về recall gộp, recall có trọng số, recall class 5 ở 10–40 m và precision, đồng thời không tăng IDSW trên cùng bộ nhãn đã kiểm. Xem [điều kiện xét lại](../../ket-qua/decision.md).
 
-*Bản nháp có hỗ trợ AI. Đã đối chiếu số tổng hợp bằng evalkit, kiểm tra bảng theo lớp và đếm lại 40 mã trong triage.json.*
+*Nhóm dùng AI hỗ trợ soạn báo cáo. Đã đối chiếu số tổng hợp bằng evalkit, kiểm tra bảng theo lớp và đếm lại 40 mã trong triage.json.*
