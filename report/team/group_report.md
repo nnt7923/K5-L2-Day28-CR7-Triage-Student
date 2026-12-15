@@ -1,27 +1,29 @@
-# Báo cáo gửi đội mô hình — Nhóm <tên>
+# Đánh giá mô hình 3D v2 của nhóm CR7
 
-Một trang. Chỉ ghi số tổng hợp; không dán ảnh, nhãn hay số liệu từng hộp của dữ liệu VinFast.
+**Đề xuất Hold, chờ nhóm thống nhất.** Trên 5 sequence, v2 bỏ sót thêm 245 hộp, trong đó 210 hộp thuộc class 5 ở khoảng 10–40 m. Số lần đổi ID tăng từ 49 lên 94, nên cần kiểm tra cả khả năng duy trì danh tính.
 
-## Kết luận ngắn (2 câu)
+## Recall và nguyên nhân
 
-…
+Ở BEV IoU ≥ 0,3, recall giảm **3,6 điểm phần trăm**, từ 5.683/6.816 (83,4%) xuống 5.438/6.816 (79,8%). Khi đối chiếu cùng hộp nhãn và frame, v2 không khớp thêm hộp nào mà v1 bỏ sót.
 
-## Suy giảm recall và phân loại nguyên nhân
+| Mẫu v2 | Mô hình (MDL) | Nhãn (LBL) | Cảm biến (SNS) | Quy trình (PRC) | Mẫu số |
+|---|---:|---:|---:|---:|---:|
+| Số episode | 15 | 9 | 12 | 4 | 40 |
 
-Recall gộp v1 = … (TP / số hộp nhãn), v2 = … (TP / số hộp nhãn). Chênh lệch = … điểm phần trăm.
+Mẫu ưu tiên theo loại lỗi. Một episode có thể trải qua nhiều frame. **Chưa đủ chứng cứ để quy phần chênh lệch** recall cho từng nguyên nhân theo tỷ lệ episode.
 
-| Nguyên nhân | Số episode trong mẫu v2 | Số đã phân loại dùng làm mẫu số |
-| --- | --- | --- |
-| MDL | | |
-| LBL | | |
-| SNS | | |
-| PRC | | |
+## Phát hiện và khuyến nghị
 
-Nếu ước lượng phần chênh lệch recall theo nguyên nhân, ghi cách so cùng hộp và frame giữa hai bản, cách xử lý mẫu ưu tiên loại lỗi và giả định còn lại. Ghi “chưa đủ chứng cứ để quy phần chênh lệch” khi dữ liệu chỉ hỗ trợ mô tả mẫu v2.
+| Ưu tiên | Giả thuyết cần kiểm chứng | Bằng chứng | Việc cần làm |
+|---|---|---|---|
+| 1 | v2 bỏ sót nhiều vật thuộc class 5 | Ở 10–40 m, số khớp giảm từ 325 xuống 115 trên 360 hộp. Các lớp khác chỉ giảm 0,6 điểm phần trăm. | So hai bản trên cùng nhãn đã kiểm, ưu tiên vật gần có ≥20 điểm LiDAR. |
+| 2 | Bộ theo dõi nối sai ID | Class 1 tăng từ 39 lên 66 lần đổi ID, chiếm 27/45 lần tăng thêm. | Kiểm tra tính liên tục của ID nhãn trước khi quy lỗi cho mô hình. |
+| 3 | Tín hiệu yếu hoặc nhãn lệch thời gian | Với <8 điểm, v1 khớp 73/888, v2 khớp 71/888. Lát này chỉ mất thêm 2 hộp. | Đối chiếu điểm LiDAR ở frame hiện tại và hai frame liền kề trước khi sửa. |
+| 4 | Lệch đồng bộ ở sequence_03 | Khi ghép nhãn với dự đoán v2 muộn hơn một frame, số khớp tăng từ 9/118 lên 109/118. | Kiểm tra mốc thời gian sau khoảng đứt trước khi sửa nhãn. |
 
 ## Căn cứ sửa nhãn
 
-`fixes.csv` có đủ 30 thao tác (tối đa cho phép), chia làm 3 nhóm lỗi nhãn. Số thứ tự là số dòng dữ liệu của `fixes.csv` (không tính dòng tiêu đề). Mọi giá trị mới lấy từ các frame còn đúng của chính track đó, từ độ trải của điểm LiDAR trong hộp hoặc từ hướng chuyển động của vật sau khi bù chuyển động xe thu. Dự đoán v2 chỉ dùng để chỉ ra nơi cần kiểm, không dùng làm giá trị sửa.
+`fixes.csv` có đủ 30 thao tác (tối đa cho phép), chia làm 4 nhóm lỗi nhãn. Số thứ tự là số dòng dữ liệu của `fixes.csv` (không tính dòng tiêu đề). Mọi giá trị mới lấy từ các frame còn đúng của chính track đó, từ độ trải của điểm LiDAR trong hộp hoặc từ hướng chuyển động của vật sau khi bù chuyển động xe thu. Dự đoán v2 chỉ dùng để chỉ ra nơi cần kiểm, không dùng làm giá trị sửa.
 
 **Kích thước (dòng 1–5, `set_size`).** Nhãn nhảy to ra khoảng 1,3–1,4 lần ở giữa track trong khi vật vẫn là xe con chạy đều.
 
@@ -64,14 +66,6 @@ Dòng 28–29 chỉ có hai frame (f32, f33) của L1426. Frame f34 cũng đảo
 - **Nhãn trùng khác.** seq01 có chuỗi nhãn chồng nhau trên một xe đỗ ở (2,9; −34,0): L1339/L1404 lớp 2 và L1350/L1385/L1434 lớp 1, IoU thường 0,9–0,96 (thấp nhất 0,72) trong f39–59, và hai ID L1385/L1434 đổi chỗ ở f56. Chưa biết bản nào là bản thật nên không xóa; cần xem ảnh camera.
 
 Phần chất lượng nhãn khôi phục: chờ coach trả điểm tổng hợp sau khi chấm `fixes-d28`.
-
-## Phát hiện
-
-| # | Nguyên nhân gốc | Bằng chứng (số) | Khuyến nghị | Ưu tiên |
-| --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
 
 ## Recall có trọng số theo class
 
@@ -125,6 +119,8 @@ Người đi bộ và xe hai bánh là nhóm dễ bị tổn thương nhất. B�
 
 IDSW tăng gần gấp đôi. Trong 45 lần tăng thêm, class 1 chiếm 27, class 4 chiếm 9 và class 5 chiếm 7. Recall có trọng số không phản ánh được lỗi đổi ID này, nên phải xét riêng khi quyết định. Nguồn số: `ket-qua/slices.md`.
 
-## Quyết định: Release / Hold / Rework — điều kiện: …
+## Đề xuất Hold cho v2
 
-Chi tiết trong `ket-qua/decision.md`.
+Chỉ xét phát hành khi v2 đạt ít nhất mức v1 về recall gộp, recall có trọng số, recall class 5 ở 10–40 m và precision, đồng thời không tăng IDSW trên cùng bộ nhãn đã kiểm. Xem [điều kiện xét lại](../../ket-qua/decision.md).
+
+*Bản nháp có hỗ trợ AI. Đã đối chiếu số tổng hợp bằng evalkit, kiểm tra bảng theo lớp và đếm lại 40 mã trong triage.json.*
