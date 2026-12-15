@@ -6,7 +6,7 @@
 
 ## Việc đã thực hiện
 
-- **T5, sửa nhãn.** Lập `ket-qua/fixes.csv` đủ 30 thao tác: 5 `set_size`, 3 `set_class`, 22 `set_yaw`. Mỗi dòng có căn cứ ghi trong phần "Căn cứ sửa nhãn" của `report/team/group_report.md`.
+- **T5, sửa nhãn.** Lập `ket-qua/fixes.csv` đủ 30 thao tác: 5 `set_size`, 3 `set_class`, 21 `set_yaw`, 1 `delete_label`. Mỗi dòng có căn cứ ghi trong phần "Căn cứ sửa nhãn" của `report/team/group_report.md`.
 - **T4, phân loại.** Gán 8 episode của tôi (số 3, 8, 13, 18, 23, 28, 33, 38 trong mẫu CR7): 4 MDL, 3 SNS, 1 PRC (bảng dưới). Kết quả nằm trong `ket-qua/triage_phu.json`, để gửi Hiếu gộp vào `triage.json`.
 - **Kiểm chéo.** Đọc lại 5 episode của Phúc (số 4, 9, 14, 19, 24) và ghi nhận xét riêng trong `ket-qua/kiem_cheo_phu.md`.
 
@@ -23,6 +23,6 @@
 
 ## Kiểm chứng và điều đã học
 
-Kết quả đã kiểm: 22 dòng `set_yaw` không dựa vào dự đoán v2. Tôi tính chiều chuyển động của từng track từ vị trí hộp giữa hai frame liền nhau, bù chuyển động xe thu bằng `ego.json` (khoảng cách 1 s giữa frame), rồi chọn các track có hướng nhãn ngược chiều chuyển động hơn 126°. Ví dụ seq01 L1244: yaw −1,5 ở f23–27 trong khi vật chạy 8,4–10,2 m/s theo +y và yaw +1,6 ở f22 và f28. Cách kiểm này tìm được các track hướng đảo trong khi không phải sửa theo v2.
+Kết quả đã kiểm: 21 dòng `set_yaw` không dựa vào dự đoán v2. Tôi tính chiều chuyển động của từng track từ vị trí hộp giữa hai frame liền nhau, bù chuyển động xe thu bằng `ego.json` (khoảng cách 1 s giữa frame), rồi chọn các track có hướng nhãn ngược chiều chuyển động hơn 126°. Ví dụ seq01 L1244: yaw −1,5 ở f23–27 trong khi vật chạy 8,4–10,2 m/s theo +y và yaw +1,6 ở f22 và f28. Cách kiểm này tìm được các track hướng đảo trong khi không phải sửa theo v2.
 
 Điều đã học: v1 và v2 dự đoán giống hệt nhau trên phần lớn hộp thường, nên "cả v1 và v2 đều khác nhãn" không phải bằng chứng độc lập về lỗi nhãn. Điểm khác biệt có ích là chỗ v1 đúng mà v2 sai: chiều dài lớp 3 (v1 10,1–12,5 m, v2 6,3–7,7 m, điểm LiDAR 10,2–10,9 m) là lỗi mô hình, nếu sửa nhãn theo v2 sẽ bị tính là sửa cho khớp mô hình. Ngoài ra, nhiều hộp nhãn 0 điểm không phải lỗi nhãn: chúng dồn vào cùng một cung góc trong cùng một cửa sổ frame, tức vùng mù cảm biến.

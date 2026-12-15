@@ -41,7 +41,7 @@ Nếu ước lượng phần chênh lệch recall theo nguyên nhân, ghi cách 
 | 7 | seq01 L1196 (5 frame) | 4,44×1,69×1,58 | trung vị 58 điểm, 20–55 m |
 | 8 | seq05 L1199 (4 frame) | 4,42×1,72×1,40 | trung vị 465 điểm, 15–50 m |
 
-**Hướng (dòng 9–30, `set_yaw`, đảo 180°).** Hướng nhãn đảo 180° so với chiều chuyển động. Chiều chuyển động tính từ vị trí hộp giữa hai frame liền nhau sau khi bù chuyển động xe thu bằng `ego.json`. Hướng đúng được đặt bằng hướng nhãn cộng π, nên độ lệch nhỏ giữa các frame vẫn giữ nguyên.
+**Hướng (dòng 9–29, `set_yaw`, đảo 180°).** Hướng nhãn đảo 180° so với chiều chuyển động. Chiều chuyển động tính từ vị trí hộp giữa hai frame liền nhau sau khi bù chuyển động xe thu bằng `ego.json`. Hướng đúng được đặt bằng hướng nhãn cộng π, nên độ lệch nhỏ giữa các frame vẫn giữ nguyên.
 
 | Dòng | Track, frame | Dấu hiệu | Điểm LiDAR |
 | --- | --- | --- | --- |
@@ -50,7 +50,8 @@ Nếu ước lượng phần chênh lệch recall theo nguyên nhân, ghi cách 
 | 19–22 | seq04 L1378, f45–48 | yaw −1,74…−1,45, đảo so với +1,71 ở f49; chạy 12,5–14,2 m/s theo +y | trung vị 288 điểm, 10–42 m |
 | 23–27 | seq05 L1424, f31–35 | yaw +1,53…+1,35, nhảy 180° trong 1 s từ 4,67 ở f30; ngược chiều chuyển động ở f32 | trung vị 298 điểm, 7–50 m |
 | 28–29 | seq05 L1426, f32–33 | yaw +1,57, nhảy 180° từ 4,71 ở f31; chạy 11,4 và 7,6 m/s ngược hướng yaw | trung vị 228 điểm, 20–31 m |
-| 30 | seq04 L1282, f23 | yaw 6,09 (−11°) trong khi f21, 22, 24 là 3,07; 3,38; 3,29 (≈ 180°); hướng chuyển động sau bù ego là −171°, nhãn lệch 161° ở f23 còn lệch 4–9° ở các frame kề; vật 2,7–3,0 m/s. Đặt yaw 2,948 (cộng π) | 26 điểm ở 33 m (lớp 4) |
+
+**Nhãn trùng (dòng 30, `delete_label`).** seq05 L1459 chỉ có một hộp ở f33, trùng với hộp L1447 ở f33: IoU 0,995, cùng vị trí (−4,82; −62,61), cùng kích thước 4,6×2,27×2,3 và cùng 62 điểm LiDAR ở 62,8 m. Hai hộp cho một vật. L1447 là track thật (5 frame f31–35, vị trí liên tục 73→50 m), L1459 là track một frame nên xóa L1459 f33.
 
 Dòng 28–29 chỉ có hai frame (f32, f33) của L1426. Frame f34 cũng đảo nhưng chỉ có 15 điểm và đã hết số thao tác nên không sửa.
 
@@ -58,8 +59,9 @@ Dòng 28–29 chỉ có hai frame (f32, f33) của L1426. Frame f34 cũng đảo
 - **Chiều dài lớp 3.** Có 30 episode `size` của lớp 3, nhãn thường dài 10–12 m còn v2 dự đoán 6–8 m. Điểm LiDAR của seq02 L1133 trải 9,7–10,9 m, khớp nhãn 10,2–11,1 m, và v1 dự đoán 10,5–11,3 m. Chiều dài lớp 3 trung vị của v2 là 6,3–7,7 m so với v1 là 10,1–12,5 m ở cả 5 sequence. Đây là lỗi mô hình v2, sửa nhãn theo v2 là sửa cho khớp mô hình.
 - **Hộp nhãn không có điểm.** Hộp 0 điểm dồn thành cửa sổ frame và cung góc, không phải lỗi từng hộp: seq04 f10–24 trong cung 0°–135° có 106/116 hộp gần (<35 m) không có điểm, ngoài cửa sổ chỉ 10/384; seq01 f40–54 cung 45°–180° có 47/56; seq03 f38–50 cung −180°…−45° có 80/82. Xóa các hộp này làm mất nhãn thật của vật nằm trong vùng mù cảm biến. Khuyến nghị đội mô hình và đội dữ liệu kiểm cảm biến.
 - **Nhãn lệch 1 frame sau khoảng đứt.** seq03 L1245 ở f22–24 đi trước dữ liệu đúng 1 frame (lệch 0,0–0,1 m sau khi dịch), sau khoảng đứt 2000 ms ở f21. Không có thao tác dịch frame nên ghi thành khuyến nghị.
+- **seq04 L1282 f23.** Nhãn đảo 161° so với chuyển động ở một frame (26 điểm), bị loại để nhường dòng 30; sửa thêm được nếu còn thao tác.
 - **seq05 L1305.** Nhãn phình 1,35 lần từ f23 nhưng vật ở 66–69 m chỉ có 29–40 điểm, LiDAR không đo được chiều dài nên không sửa; cần ảnh camera.
-- **Nhãn trùng.** seq01 có chuỗi nhãn chồng nhau trên một xe đỗ ở (2,9; −34,0): L1339/L1404 lớp 2 và L1350/L1385/L1434 lớp 1, IoU thường 0,9–0,96 (thấp nhất 0,72) trong f39–59, và hai ID L1385/L1434 đổi chỗ ở f56. Chưa biết bản nào là bản thật nên không xóa; cần xem ảnh camera.
+- **Nhãn trùng khác.** seq01 có chuỗi nhãn chồng nhau trên một xe đỗ ở (2,9; −34,0): L1339/L1404 lớp 2 và L1350/L1385/L1434 lớp 1, IoU thường 0,9–0,96 (thấp nhất 0,72) trong f39–59, và hai ID L1385/L1434 đổi chỗ ở f56. Chưa biết bản nào là bản thật nên không xóa; cần xem ảnh camera.
 
 Phần chất lượng nhãn khôi phục: chờ coach trả điểm tổng hợp sau khi chấm `fixes-d28`.
 
