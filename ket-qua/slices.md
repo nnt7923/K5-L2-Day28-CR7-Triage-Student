@@ -63,6 +63,29 @@ Theo `n_points` với `src=label` trong `support.csv`.
 
 Nhìn riêng, lát gần khoảng đứt giảm mạnh hơn. Bỏ class 5 thì mức giảm bằng 0, nên khoảng đứt không giải thích được chênh lệch v1 → v2.
 
+**Theo từng sequence.** Không sequence nào có lát gần khoảng đứt giảm theo cùng một kiểu:
+
+| Sequence | Gần khoảng đứt v1 → v2 (a/b) | Xa khoảng đứt v1 → v2 (a/b) | Nhận xét |
+| --- | --- | --- | --- |
+| sequence_02 | 91,9% (114/124) → 88,7% (110/124), −3,2 | 91,4% (873/955) → 86,0% (821/955), −5,4 | Lát xa giảm nhiều hơn lát gần |
+| sequence_03 | 82,9% (218/263) → 76,0% (200/263), −6,8 | 73,0% (651/892) → 70,1% (625/892), −2,9 | Lát gần giảm nhiều hơn |
+| sequence_04 | 89,9% (161/179) → 82,7% (148/179), −7,3 | 76,3% (949/1243) → 74,3% (923/1243), −2,1 | Lát gần giảm nhiều hơn |
+| sequence_05 | 93,0% (475/511) → 91,0% (465/511), −2,0 | 82,2% (811/987) → 80,6% (796/987), −1,5 | Gần như bằng nhau |
+
+Ở cả 4 sequence, recall lát gần khoảng đứt đều **cao hơn** lát xa ở cả hai bản. Không có dấu hiệu khoảng đứt làm mô hình sót nhiều hơn.
+
+**Vị trí trong từng sequence.** Recall phần cuối thấp hơn khi gộp, nhưng không phải sequence nào cũng vậy:
+
+| Sequence | Đầu (0–19) v1 / v2 | Giữa (20–39) v1 / v2 | Cuối (40–59) v1 / v2 |
+| --- | --- | --- | --- |
+| sequence_01 | 91,8% (458/499) / 87,2% (435/499) | 92,4% (427/462) / 85,7% (396/462) | 77,9% (546/701) / 74,0% (519/701) |
+| sequence_02 | 90,8% (505/556) / 84,9% (472/556) | 92,6% (299/323) / 88,2% (285/323) | 91,5% (183/200) / 87,0% (174/200) |
+| sequence_03 | 93,5% (458/490) / 88,0% (431/490) | **59,3% (181/305) / 54,4% (166/305)** | **63,9% (230/360) / 63,3% (228/360)** |
+| sequence_04 | **74,1% (401/541) / 70,1% (379/541)** | **74,7% (426/570) / 72,3% (412/570)** | 91,0% (283/311) / 90,0% (280/311) |
+| sequence_05 | 90,0% (605/672) / 88,2% (593/672) | 92,4% (475/514) / 90,1% (463/514) | **66,0% (206/312) / 65,7% (205/312)** |
+
+Các ô in đậm thấp ở **cả hai bản**, và v2 chỉ kém v1 từ 0,3 đến 4,9 điểm. Recall phần cuối thấp khi gộp là do sequence 03 và 05, không phải quy luật chung theo thời gian. Các ô này trùng với những đoạn nhiều track cùng bị sót ở dưới.
+
 **Các đoạn nhiều track cùng bị sót.** Có các frame mà cả hai bản cùng sót từ 50% số hộp trở lên (xét frame có ít nhất 5 nhãn):
 
 | Sequence | Frame |
@@ -72,6 +95,31 @@ Nhìn riêng, lát gần khoảng đứt giảm mạnh hơn. Bỏ class 5 thì m
 | sequence_05 | 45, 46, 47 |
 
 Các frame này có 504 hộp nhãn. Cả hai bản cùng sót 340 hộp, trong đó 294 hộp có 0 điểm LiDAR. Phần lớn các frame không nằm sát khoảng đứt. Dữ liệu tổng hợp chưa phân biệt được SNS (mất điểm) với PRC (lệch frame nhãn) hay LBL (nhãn thừa). Phép đo tiếp theo: kiểm xem điểm LiDAR của vật có nằm lệch bên cạnh hộp, và có khớp hơn khi dời nhãn ±1 frame không.
+
+## Lát làm thay đổi kết luận
+
+Nhìn riêng, ba lát dưới đây đều có vẻ chỉ ra một nguyên nhân. Khi tách class 5 ra, mức giảm gần như mất hết, nên class 5 mới là lát quyết định kết luận.
+
+| Lát nhìn riêng | v2 − v1 khi nhìn riêng | Kết luận sai nếu chỉ nhìn lát này | Cùng lát, trừ class 5 | Cùng lát, chỉ class 5 |
+| --- | --- | --- | --- | --- |
+| Gần khoảng đứt (seq 02–05) | −4,2 (968 → 923 / 1077) | Lỗi quy trình quanh khoảng đứt (PRC) | 0,0 (884 → 884 / 974) | −43,7 (84 → 39 / 103) |
+| 10–40 m | −6,0 (3278 → 3047 / 3831) | v2 kém ở tầm trung | −0,6 (2953 → 2932 / 3471) | −58,3 (325 → 115 / 360) |
+| Hướng 180–360° quanh xe (phía sau) | −6,3 (2755 → 2543 / 3343) | Lỗi cảm biến hoặc góc nhìn phía sau | −0,6 (2388 → 2370 / 2907) | −44,5 (367 → 173 / 436) |
+
+Hướng tính từ tâm hộp nhãn theo quy ước của `cat_lat.py`: 0° là phía trước xe (−y), 90° là bên trái (+x). Lát 270–315° giảm mạnh nhất theo hướng: 83,9% (354/422) xuống 69,7% (294/422). Nếu bỏ class 5 ra khỏi các lát này, đánh giá "v2 kém đều trên mọi mặt" sẽ đổi thành "v2 kém ở **một class**". Kết luận thứ hai kéo theo một khuyến nghị khác hẳn.
+
+## IDSW và Frag theo class (số đếm, báo riêng)
+
+| Class | IDSW v1 → v2 | Frag v1 → v2 |
+| --- | --- | --- |
+| 1 | 39 → 66 | 143 → 149 |
+| 2 | 8 → 10 | 7 → 7 |
+| 3 | 0 → 0 | 4 → 4 |
+| 4 | 2 → 11 | 33 → 37 |
+| 5 | 0 → 7 | 20 → 28 |
+| Tổng | 49 → 94 | 207 → 225 |
+
+Khác với recall, trong 45 lần IDSW tăng thêm, class 1 chiếm 27 và class 4 chiếm 9. Class 5 chỉ chiếm 7. Vì vậy, lỗi bỏ sót class 5 và lỗi đổi ID phải xem như hai vấn đề riêng, không gộp thành một nguyên nhân.
 
 ## Lát nào suy giảm nhiều nhất từ v1 sang v2?
 
@@ -87,4 +135,4 @@ Mẫu số và class lấy từ nhãn được giao, chưa phải nhãn chuẩn.
 
 ## Dùng công cụ AI
 
-Coach cho phép dùng AI trên số tổng hợp. AI viết script `cat_lat.py`, chạy trên máy của nhóm và soạn tệp này. Cách nhóm kiểm lại: … (nhóm điền)
+Coach cho phép dùng AI trên số tổng hợp. AI viết script `cat_lat.py`, chạy trên máy của nhóm và soạn tệp này. Cách nhóm kiểm lại: Vũ Văn Long (P1) chạy lại `cat_lat.py` trên máy riêng với gói `student_pack` của nhóm. Mọi tử số và mẫu số trong tệp trùng với kết quả in ra. Các lát gộp (10–40 m, hướng 180–360°) được cộng tay từ các lát con, rồi đối chiếu tổng mẫu số với tổng của lát "trừ class 5" và lát "chỉ class 5" (3471 + 360 = 3831; 2907 + 436 = 3343).
