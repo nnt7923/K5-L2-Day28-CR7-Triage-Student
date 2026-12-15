@@ -71,7 +71,22 @@ Nhìn riêng, lát gần khoảng đứt giảm mạnh hơn. Bỏ class 5 thì m
 | sequence_04 | 10, 11, 12, 24 |
 | sequence_05 | 45, 46, 47 |
 
-Các frame này có 504 hộp nhãn. Cả hai bản cùng sót 340 hộp, trong đó 294 hộp có 0 điểm LiDAR. Phần lớn các frame không nằm sát khoảng đứt. Dữ liệu tổng hợp chưa phân biệt được SNS (mất điểm) với PRC (lệch frame nhãn) hay LBL (nhãn thừa). Phép đo tiếp theo: kiểm xem điểm LiDAR của vật có nằm lệch bên cạnh hộp, và có khớp hơn khi dời nhãn ±1 frame không.
+Các frame này có 504 hộp nhãn. Cả hai bản cùng sót 340 hộp, trong đó 294 hộp có 0 điểm LiDAR. Phần lớn các frame không nằm sát khoảng đứt.
+
+Đo thêm thì các đoạn này tách thành hai nguyên nhân khác nhau.
+
+**1. Lệch frame nhãn (hướng PRC): sequence_03, frame 22–30.** Nhãn chỉ khớp 7,6% (9/118) với dự đoán v1 cùng frame, nhưng khớp 93,2% (110/118) với dự đoán v1 của **frame kế tiếp**. Nhãn ở đoạn này mang nội dung của frame sau một nhịp.
+
+**2. Mất điểm LiDAR theo cung (hướng SNS).** Một cung liên tục quanh xe không có điểm nào, trong khi các frame khác của cùng sequence có điểm ở đó.
+
+| Sequence | Frame | Độ rộng cung | Hộp nhãn trong cung | Số hộp có 0 điểm | Recall v1 | Recall v2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| sequence_01 | 40–54 | khoảng 120° | 76 | 71 | 10,5% (8/76) | 10,5% (8/76) |
+| sequence_03 | 38–50 | khoảng 110° | 125 | 123 | 5,6% (7/125) | 5,6% (7/125) |
+| sequence_04 | 10–24 | khoảng 110° | 216 | 214 | 11,6% (25/216) | 11,6% (25/216) |
+| sequence_05 | 38–52 | khoảng 120° | 115 | 97 | 21,7% (25/115) | 21,7% (25/115) |
+
+Gộp lại, các cung này có 532 hộp nhãn, 505 hộp có 0 điểm. Hai đoạn trên giải thích 576/1133 hộp mà cả hai bản cùng sót (467 do mất cung, 109 do lệch frame). Cả hai đều không gây ra chênh lệch v1 → v2, vì hai bản bị ảnh hưởng như nhau.
 
 ## Lát nào suy giảm nhiều nhất từ v1 sang v2?
 
@@ -87,4 +102,4 @@ Mẫu số và class lấy từ nhãn được giao, chưa phải nhãn chuẩn.
 
 ## Dùng công cụ AI
 
-Coach cho phép dùng AI trên số tổng hợp. AI viết script `cat_lat.py`, chạy trên máy của nhóm và soạn tệp này. Cách nhóm kiểm lại: … (nhóm điền)
+Coach cho phép dùng AI trên số tổng hợp. AI viết script `cat_lat.py` và `goi_y_t4.py`, chạy trên máy của nhóm và soạn tệp này. Cách nhóm kiểm lại: … (nhóm điền)
