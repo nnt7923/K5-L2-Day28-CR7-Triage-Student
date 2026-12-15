@@ -73,4 +73,4 @@ v2 kém v1 ở mọi ngưỡng đã thử, nên kết luận không phụ thuộ
 
 ## Dùng công cụ AI
 
-Coach cho phép dùng AI trên số tổng hợp. AI chạy `evalkit` trên máy của nhóm và soạn tệp này, không đọc số liệu từng hộp. Cách nhóm kiểm lại: … (nhóm điền, ví dụ ai chạy lại lệnh nào)
+Coach cho phép dùng AI trên số tổng hợp. AI chạy `evalkit` trên máy của nhóm và soạn tệp này, không đọc số liệu từng hộp. Cách nhóm kiểm lại: Vũ Văn Long (P1) chạy lại `python -m evalkit --metrics all --v1` và `python -m evalkit --metrics all` trên máy riêng với gói `student_pack` của nhóm. Số hộp nhãn, số hộp dự đoán, TP, IDSW và Frag trùng 100% với hai bảng theo sequence và dòng gộp ở trên, cho cả v1 và v2.
